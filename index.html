@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>研路图 SciRoad - 科研/论文/国自然技术路线图一键原生生成器（导出可编辑 PPTX / Draw.io / SVG）</title>
+  <meta name="description" content="研路图（SciRoad）纯浏览器本地离线科研技术路线图生成器：粘贴论文大纲 3 秒自动排版防重叠，内置国自然 NSFC / Nature / Science 8 套学术配色，一键导出 WPS/PowerPoint 原生可编辑 PPTX、Draw.io、矢量 SVG 与 300dpi 高清 PNG。" />
+  <meta name="keywords" content="技术路线图,论文技术路线图,国自然技术路线图,技术路线图生成器,可编辑PPTX路线图,Drawio技术路线图,科研绘图,毕业论文研究框架图,研路图,SciRoad" />
+  <link rel="canonical" href="https://sanfeng666.github.io/sciroad/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="研路图 SciRoad - 论文/国自然技术路线图一键原生生成器" />
+  <meta property="og:description" content="3 秒将论文目录/研究大纲排成期刊级技术路线图，一键导出原生可编辑 PPTX、Draw.io、矢量 SVG 与 300dpi PNG，纯本地离线不泄露论文。" />
+  <meta property="og:url" content="https://sanfeng666.github.io/sciroad/" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SR</div>
+      <div>
+        <div class="brand-title">研路图 <span class="brand-sub">SciRoad</span></div>
+        <div class="brand-desc">科研 / 论文 / 国自然技术路线图原生生成器 · 直出可编辑 PPTX + Draw.io + SVG</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill pill-safe" title="所有排版与文件导出 100% 在本地浏览器内完成，论文内容绝不上传服务器">纯本地渲染 · 论文内容绝不上传</span>
+      <button id="btnOpenPrompt" class="btn btn-outline">论文转大纲提示词（免费）</button>
+      <span id="licenseBadge" class="pill pill-free">免费预览版</span>
+      <button id="btnOpenPro" class="btn btn-accent">解锁可编辑 PPTX / Pro</button>
+    </div>
+  </header>
+
+  <section class="control-bar">
+    <div class="controls-left">
+      <label class="ctrl-item">
+        <span>学科模板</span>
+        <select id="selTemplate" class="select"></select>
+      </label>
+      <label class="ctrl-item">
+        <span>期刊配色</span>
+        <select id="selTheme" class="select"></select>
+      </label>
+      <label class="ctrl-item">
+        <span>版式</span>
+        <select id="selOrientation" class="select">
+          <option value="portrait">A4 论文纵版</option>
+          <option value="wide">PPT / 国自然宽屏</option>
+        </select>
+      </label>
+      <label class="ctrl-item">
+        <span>分组框</span>
+        <select id="selBorder" class="select">
+          <option value="academic_dashed">学术虚线分组</option>
+          <option value="rounded">现代实线圆角</option>
+          <option value="flat">极简直角印刷</option>
+        </select>
+      </label>
+      <label class="ctrl-item">
+        <span>字号</span>
+        <select id="selDensity" class="select">
+          <option value="compact">紧凑</option>
+          <option value="normal" selected>标准</option>
+          <option value="large">大号</option>
+        </select>
+      </label>
+    </div>
+    <div class="controls-right">
+      <button id="btnExportFreePng" class="btn btn-outline" title="导出带轻水印标准预览 PNG">预览 PNG（免费）</button>
+      <button id="btnExportPptx" class="btn btn-primary" title="导出原生可编辑 PowerPoint / WPS 矢量形状与文字">导出可编辑 PPTX</button>
+      <button id="btnExportDrawio" class="btn btn-secondary" title="导出原生无重叠 .drawio 源文件">Draw.io</button>
+      <button id="btnExportSvg" class="btn btn-secondary" title="导出无限缩放矢量 .svg">矢量 SVG</button>
+      <button id="btnExportHdPng" class="btn btn-secondary" title="导出 300dpi 无水印超清 PNG">300dpi PNG</button>
+    </div>
+  </section>
+
+  <div id="statusBar" class="status-bar hidden"></div>
+
+  <main class="workspace">
+    <!-- Left Editor Pane -->
+    <section class="editor-pane">
+      <div class="pane-header">
+        <span class="pane-title">研究大纲编辑（实时零重叠重绘）</span>
+        <div class="snippet-btns">
+          <button id="btnAddStage" class="btn-mini" type="button">+ 阶段</button>
+          <button id="btnAddFlow" class="btn-mini" type="button">+ 流程阶段</button>
+          <button id="btnResetTpl" class="btn-mini" type="button">重置示例</button>
+        </div>
+      </div>
+
+      <div class="syntax-bar">
+        <code># 标题：...</code>
+        <code>@反馈：...</code>
+        <code>[阶段] | 方法：...</code>
+        <code>[阶段:流程]</code>
+        <code>- 模块：要点1；要点2</code>
+        <code>&gt; 箭头标注</code>
+      </div>
+
+      <textarea id="dslInput" class="dsl-textarea" spellcheck="false" placeholder="在此输入或粘贴研究大纲，右侧毫秒级生成科研技术路线图..."></textarea>
+
+      <div class="editor-footer">
+        <span id="layoutStats">加载中...</span>
+        <span class="editor-tip">兼容 Markdown 目录直接粘贴 · 本地自动暂存草稿</span>
+      </div>
+    </section>
+
+    <!-- Right Preview Canvas Pane -->
+    <section class="preview-pane">
+      <div class="pane-header">
+        <span class="pane-title">实时矢量预览（导出 PPTX / Draw.io / SVG / PNG 100% 一致）</span>
+        <div class="zoom-controls">
+          <button id="btnZoomOut" class="btn-mini" type="button">-</button>
+          <span id="zoomLabel" class="zoom-label">自适应</span>
+          <button id="btnZoomIn" class="btn-mini" type="button">+</button>
+          <button id="btnZoomFit" class="btn-mini" type="button">适合窗口</button>
+        </div>
+      </div>
+      <div id="canvasViewport" class="canvas-viewport">
+        <div id="svgStage" class="svg-stage"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>研路图（SciRoad）· 论文内容与路线图 100% 在本地浏览器内生成，绝不上传服务器（仅记无 Cookie 匿名访问与按钮计数）</div>
+    <div class="footer-links">
+      <a href="https://sanfeng666.github.io/invoicedesk/" target="_blank" rel="noopener noreferrer">同系列：票据轻台（离线发票整理）</a>
+      <a id="linkFooterAfdian" href="https://ifdian.net/a/invoicedesk" target="_blank" rel="noopener noreferrer">创作者主页（爱发电）</a>
+    </div>
+  </footer>
+
+  <!-- Free AI Prompt Helper Modal -->
+  <div id="promptModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="promptModal"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>30 秒把我的论文目录变成技术路线图（0 费用）</h2>
+        <button class="btn-icon" data-close="promptModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <ol class="steps-list">
+          <li>点击下方<strong>「一键复制转换提示词」</strong>；</li>
+          <li>打开任意免费 AI（DeepSeek / Kimi / 豆包 / ChatGPT），粘贴提示词并在末尾附上你的<strong>论文目录或研究摘要</strong>；</li>
+          <li>把 AI 输出的大纲直接粘贴回左侧编辑框，右侧立刻渲染出零重叠期刊级路线图，并支持一键导出可编辑 <code>.pptx</code> 与 <code>.drawio</code>。</li>
+        </ol>
+        <textarea id="promptPreview" class="input prompt-textarea" rows="11" readonly></textarea>
+        <div class="modal-actions">
+          <button id="btnCopyPrompt" class="btn btn-primary">一键复制转换提示词</button>
+          <span id="copyMsg" class="copy-msg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro License Modal -->
+  <div id="proModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="proModal"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>解锁研路图 Pro 终身版（可编辑 PPTX / Draw.io / 300dpi PNG）</h2>
+        <button class="btn-icon" data-close="proModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="proContextCallout" class="pro-callout hidden"></div>
+
+        <div class="plan-compare">
+          <div class="plan-col">
+            <div class="plan-title">免费预览版</div>
+            <ul>
+              <li>5 套全学科真实开题/国自然模板</li>
+              <li>8 套顶刊/盲审配色与版式实时预览</li>
+              <li>免费 AI 论文转大纲提示词助手</li>
+              <li>导出带轻水印标准预览 PNG</li>
+            </ul>
+          </div>
+          <div class="plan-col plan-pro">
+            <div class="plan-title">Pro 终身买断版 · 早鸟 19.9 元</div>
+            <ul>
+              <li><strong>原生可编辑 .pptx</strong>（进 WPS / PowerPoint 每个框和箭头双击拖改）</li>
+              <li><strong>原生无重叠 .drawio 源文件</strong>（直接导入 Diagrams.net 精修）</li>
+              <li><strong>无限缩放矢量 .svg</strong>（直入 Illustrator / Word / LaTeX）</li>
+              <li><strong>300dpi 无水印超清 PNG</strong>（满足盲审与期刊印刷标准）</li>
+              <li><strong>一次买断终身有效</strong>，纯离线验签无订阅（对比代画 150~500 元/张）</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="proActiveInfo" class="pro-active-box hidden"></div>
+
+        <div class="license-form">
+          <label for="licenseInput">输入 Pro 离线激活码（以 <code>SRD1-</code> 开头，纯本地加密验签，断网可用）：</label>
+          <textarea id="licenseInput" rows="2" class="input license-textarea" placeholder="粘贴购买后发放的 SRD1-... 激活码"></textarea>
+          <div class="modal-actions">
+            <button id="btnActivate" class="btn btn-primary">立即离线激活</button>
+            <a id="linkBuyPro" href="https://ifdian.net/a/invoicedesk" target="_blank" rel="noopener noreferrer" class="btn btn-accent">去获取 19.9 元终身激活码</a>
+            <button id="btnModalFreePng" class="btn btn-outline">先下载免费预览 PNG</button>
+            <button id="btnDeactivate" class="btn btn-danger-ghost hidden">清除当前激活</button>
+          </div>
+          <div id="licenseMsg" class="license-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
