@@ -3,7 +3,7 @@
 纯浏览器本地离线运行的科研技术路线图排版与导出工作台：**粘贴论文大纲 3 秒生成零重叠期刊级路线图，一键导出 PowerPoint / WPS 原生可编辑 `.pptx`、`.drawio`、无损矢量 `.svg` 与 `300dpi` 高清 PNG。**
 
 - **免安装在线直达**：https://sanfeng666.github.io/sciroad/
-- **创作者主页 / Pro 终身激活码**：https://ifdian.net/a/invoicedesk
+- **Pro 终身激活码（19.9 元自动发货）**：https://ifdian.net/item/9e32c124fdc111f19d3a52540083324c
 
 ## 为什么不用通用生图 AI 或手动折腾 XML？
 - **100% 原生可编辑 `.pptx`**：不是把死图贴进幻灯片，而是把每个阶段竖条、虚线分组框、模块卡片、方法栏与箭头全部输出为原生 PowerPoint/WPS 矢量形状与中文文字，导师让改字或加模块时双击 3 秒改完。
