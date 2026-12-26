@@ -355,10 +355,33 @@ body {
 .license-msg.ok { color: var(--success); }
 .license-msg.err { color: var(--danger); }
 
+.mobile-bridge { display: none; }
+
 .hidden { display: none !important; }
 
 @media (max-width: 980px) {
-  .workspace { grid-template-columns: 1fr; }
-  .editor-pane { min-height: 360px; }
+  .topbar, .control-bar { padding: 8px 12px; gap: 8px; }
+  .mobile-bridge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 8px 12px 0;
+    padding: 9px 12px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    color: #1e3a8a;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .workspace { grid-template-columns: 1fr; padding: 10px 12px 14px; }
+  .preview-pane { order: -1; min-height: 360px; }
+  .editor-pane { min-height: 320px; }
   .plan-compare { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .brand-desc, .pill-safe { display: none; }
 }
